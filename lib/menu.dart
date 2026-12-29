@@ -14,7 +14,7 @@ class _Tappable extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(_radius),
             child: child,
           ),
         );
@@ -24,36 +24,36 @@ class _Tappable extends StatelessWidget {
 class _MenuDrawer extends StatelessWidget {
   const _MenuDrawer();
 
-  static const _groups = <String, List<(String, AppIcon)>>{
+  static const _groups = <String, List<(String, GIcon)>>{
     'Minha conta': [
       ('Ver extrato', AppIcon.statement),
       ('Dados da conta', AppIcon.user),
-      ('Comprovantes', AppIcon.download),
+      ('Comprovantes', AppIcon.receipt),
       ('Informe de rendimentos', AppIcon.calendar),
     ],
     'Pagamentos': [
-      ('Pagar boleto', AppIcon.statement),
+      ('Pagar boleto', AppIcon.bill),
       ('Débito automático', AppIcon.repeat),
-      ('Recarga de celular', AppIcon.smartphone),
+      ('Recarga de celular', AppIcon.phone),
     ],
     'Área Pix': [
-      ('Fazer um Pix', AppIcon.send),
-      ('Receber com Pix', AppIcon.download),
-      ('Minhas chaves Pix', AppIcon.key),
+      ('Fazer um Pix', AppIcon.pix),
+      ('Receber com Pix', AppIcon.receipt),
+      ('Minhas chaves Pix', AppIcon.lock),
       ('Limites do Pix', AppIcon.sliders),
     ],
     'Meus cartões': [
       ('Ver fatura', AppIcon.statement),
-      ('Cartão virtual', AppIcon.smartphone),
+      ('Cartão virtual', AppIcon.virtualCard),
       ('Bloquear cartão', AppIcon.lock),
     ],
     'Meus empréstimos': [
       ('Meus contratos', AppIcon.statement),
-      ('Simular empréstimo', AppIcon.dollar),
+      ('Simular empréstimo', AppIcon.loan),
       ('Antecipar parcelas', AppIcon.calendar),
     ],
     'Meus investimentos': [
-      ('Valor investido', AppIcon.trend),
+      ('Valor investido', AppIcon.invest),
       ('Começar a investir', AppIcon.plus),
     ],
     'Meus seguros': [
@@ -62,11 +62,11 @@ class _MenuDrawer extends StatelessWidget {
     ],
     'Segurança': [
       ('Trocar senha', AppIcon.lock),
-      ('Aparelhos com acesso', AppIcon.smartphone),
-      ('Avisar perda ou roubo', AppIcon.alert),
+      ('Aparelhos com acesso', AppIcon.phone),
+      ('Avisar perda ou roubo', AppIcon.help),
     ],
     'Ajuda': [
-      ('Falar com atendente', AppIcon.attendant),
+      ('Falar com atendente', AppIcon.chat),
       ('Perguntas frequentes', AppIcon.help),
       ('Encontrar agência', AppIcon.pin),
     ],
@@ -110,7 +110,7 @@ class _MenuTitle extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text('Menu', style: _heading),
+                child: Text('Menu', style: _title),
               ),
             ),
             Semantics(
@@ -127,12 +127,11 @@ class _MenuTitle extends StatelessWidget {
                           width: 48,
                           height: 48,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: _page,
                             shape: BoxShape.circle,
-                            border: Border.all(color: _border),
                           ),
-                          child: const LineIcon(AppIcon.close, color: _ink),
+                          child: const LineIcon(AppIcon.close, color: _action),
                         ),
                         Text('Fechar', style: _body),
                       ],
@@ -189,7 +188,7 @@ class _MenuContent extends StatelessWidget {
 class _Products extends StatelessWidget {
   const _Products();
 
-  static Widget _tile(String label, AppIcon icon) =>
+  static Widget _tile(String label, GIcon icon) =>
       _Shortcut(label, icon, singleLine: true);
 
   @override
@@ -200,15 +199,15 @@ class _Products extends StatelessWidget {
       spacing: 12,
       children: [
         _Shortcuts._row(
-          _tile('Conta', AppIcon.userLarge),
-          _tile('Cartões', AppIcon.cardLarge),
+          _tile('Conta', AppIcon.user),
+          _tile('Cartões', AppIcon.card),
         ),
         _Shortcuts._row(
-          _tile('Empréstimos', AppIcon.money),
-          _tile('Investimentos', AppIcon.trendLarge),
+          _tile('Empréstimos', AppIcon.loan),
+          _tile('Investimentos', AppIcon.invest),
         ),
         _Shortcuts._row(
-          _tile('Seguros', AppIcon.shieldLarge),
+          _tile('Seguros', AppIcon.shield),
           const _HighlightShortcut('Novidades', AppIcon.gift, tag: 'NOVO'),
         ),
       ],
@@ -221,7 +220,7 @@ class _HighlightShortcut extends StatelessWidget {
   const _HighlightShortcut(this.label, this.icon, {required this.tag});
 
   final String label;
-  final AppIcon icon;
+  final GIcon icon;
   final String tag;
 
   @override
@@ -230,10 +229,10 @@ class _HighlightShortcut extends StatelessWidget {
     child: MergeSemantics(
       child: Container(
         constraints: const BoxConstraints(minHeight: 116),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
         decoration: BoxDecoration(
           color: _brand,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(_radius),
           border: Border.all(color: _brand),
         ),
         child: Column(
@@ -244,7 +243,7 @@ class _HighlightShortcut extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 8,
               children: [
-                LineIcon(icon, color: _onBrand),
+                LineIcon(icon, color: _onAction, size: 32),
                 Expanded(
                   child: Align(
                     heightFactor: 1,
@@ -252,12 +251,24 @@ class _HighlightShortcut extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: _page,
-                          borderRadius: BorderRadius.circular(8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
                         ),
-                        child: Text(tag, style: _text(16, height: 1)),
+                        // Genesis Tag, status "new", tema escuro.
+                        decoration: BoxDecoration(
+                          color: _textSupport,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Text(
+                          tag,
+                          style: _text(
+                            14,
+                            weight: FontWeight.w600,
+                            line: 20,
+                            color: const Color(0xFF37FEC8),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -267,7 +278,7 @@ class _HighlightShortcut extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(label, style: _strong.copyWith(color: _onBrand)),
+              child: Text(label, style: _strong.copyWith(color: _onAction)),
             ),
           ],
         ),
@@ -276,29 +287,26 @@ class _HighlightShortcut extends StatelessWidget {
   );
 }
 
+/// Grupo de itens GArrowButton com divisores.
 class _MenuList extends StatelessWidget {
   const _MenuList(this.items);
 
-  final List<(String, AppIcon)> items;
+  final List<(String, GIcon)> items;
 
   @override
   Widget build(BuildContext context) => Container(
     clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: _border,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: _border),
-    ),
+    decoration: _cardDecoration(),
     child: Column(
-      spacing: 1,
       children: [
-        for (final (label, icon) in items)
+        for (final (index, (label, icon)) in items.indexed) ...[
+          if (index > 0)
+            const Divider(height: 1, indent: 16, endIndent: 16, color: _border),
           Semantics(
             button: true,
             child: MergeSemantics(
               child: Container(
-                color: _surface,
-                constraints: const BoxConstraints(minHeight: 56),
+                constraints: const BoxConstraints(minHeight: 64),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
@@ -306,14 +314,20 @@ class _MenuList extends StatelessWidget {
                 child: Row(
                   spacing: 12,
                   children: [
-                    LineIcon(icon, color: _ink),
-                    Expanded(child: Text(label, style: _body)),
-                    const LineIcon(AppIcon.chevron, color: _ink),
+                    LineIcon(icon, color: _action),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: _text(18, weight: FontWeight.w600, line: 22),
+                      ),
+                    ),
+                    const LineIcon(AppIcon.arrow, color: _action),
                   ],
                 ),
               ),
             ),
           ),
+        ],
       ],
     ),
   );

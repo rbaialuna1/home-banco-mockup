@@ -5,43 +5,44 @@ import 'icons.dart';
 
 part 'menu.dart';
 
-// Tokens do protótipo (Simple Design System).
-const _ink = Color(0xFF1E1E1E);
-const _muted = Color(0xFF757575);
-const _brand = Color(0xFF2C2C2C);
-const _onBrand = Color(0xFFF5F5F5);
+// Tokens do design system Genesis (Bmg), mesmos nomes das variáveis no Figma.
+const _textPrimary = Color(0xFF1A1A1A);
+const _textSupport = Color(0xFF37404E);
+const _textAction = Color(0xFF993D00);
+const _action = Color(0xFFFA6300);
+const _onAction = Color(0xFFFFFFFF);
+const _brand = Color(0xFF462A71);
 const _surface = Color(0xFFFFFFFF);
-const _page = Color(0xFFF5F5F5);
-const _border = Color(0xFFD9D9D9);
-const _buttonFill = Color(0xFFE3E3E3);
-const _buttonBorder = Color(0xFF767676);
+const _page = Color(0xFFF4F5F6);
+const _highlight = Color(0xFFFEF0E4);
+const _border = Color(0xFFDEE0E3);
+const _borderSelectable = Color(0xFF868D98);
+const _success = Color(0xFF147963);
+const _radius = 20.0;
 
 TextStyle _text(
   double size, {
   FontWeight weight = FontWeight.w400,
-  double height = 1.4,
-  double spacing = 0,
-  Color color = _ink,
+  double line = 24,
+  Color color = _textPrimary,
 }) => TextStyle(
-  fontFamily: 'Inter',
+  fontFamily: 'Poppins',
   fontSize: size,
   fontWeight: weight,
-  fontVariations: [FontVariation('wght', weight.value.toDouble())],
-  height: height,
-  letterSpacing: spacing,
+  height: line / size,
+  letterSpacing: 0,
   color: color,
   leadingDistribution: TextLeadingDistribution.even,
 );
 
+// Estilos de texto Bmg/*.
 final _body = _text(16);
 final _strong = _text(16, weight: FontWeight.w600);
-final _section = _text(20, height: 1.2);
-final _heading = _text(
-  24,
-  weight: FontWeight.w600,
-  height: 1.2,
-  spacing: -0.48,
-);
+final _legal = _text(14, line: 21);
+final _section = _text(20, weight: FontWeight.w600, line: 26);
+final _title = _text(26, weight: FontWeight.w600, line: 34);
+final _value = _text(30, weight: FontWeight.w700, line: 36);
+final _buttonText = _text(18, weight: FontWeight.w600);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,7 +58,11 @@ class BankApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Home do banco – protótipo',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(fontFamily: 'Inter', scaffoldBackgroundColor: _page),
+    theme: ThemeData(
+      fontFamily: 'Poppins',
+      scaffoldBackgroundColor: _page,
+      colorScheme: ColorScheme.fromSeed(seedColor: _action),
+    ),
     home: const HomeScreen(),
   );
 }
@@ -68,7 +73,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const ColoredBox(
-    color: Color(0xFFE6E6E6),
+    color: _border,
     child: Center(
       child: SizedBox(
         width: 430,
@@ -130,7 +135,7 @@ class _Header extends StatelessWidget {
             child: Text(
               'M',
               textScaler: TextScaler.noScaling,
-              style: _text(24, height: 1.2, color: _onBrand),
+              style: _text(20, weight: FontWeight.w600, color: _onAction),
             ),
           ),
         ),
@@ -138,8 +143,8 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Olá,', style: _text(16, color: _muted)),
-              Text('Maria', style: _heading),
+              Text('Olá,', style: _text(16, color: _textSupport)),
+              Text('Maria', style: _section),
             ],
           ),
         ),
@@ -154,7 +159,7 @@ class _HeaderAction extends StatelessWidget {
   const _HeaderAction(this.label, this.icon);
 
   final String label;
-  final AppIcon icon;
+  final GIcon icon;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -169,12 +174,11 @@ class _HeaderAction extends StatelessWidget {
               width: 48,
               height: 48,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: _page,
                 shape: BoxShape.circle,
-                border: Border.all(color: _border),
               ),
-              child: LineIcon(icon, color: _ink),
+              child: LineIcon(icon, color: _action),
             ),
             Text(label, style: _body),
           ],
@@ -186,7 +190,7 @@ class _HeaderAction extends StatelessWidget {
 
 BoxDecoration _cardDecoration() => BoxDecoration(
   color: _surface,
-  borderRadius: BorderRadius.circular(16),
+  borderRadius: BorderRadius.circular(_radius),
   border: Border.all(color: _border),
 );
 
@@ -208,59 +212,55 @@ class _Balance extends StatelessWidget {
             Text('Saldo disponível na conta', style: _body),
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(
-                'R\$ 2.450,80',
-                style: _text(
-                  48,
-                  weight: FontWeight.w700,
-                  height: 1.2,
-                  spacing: -0.96,
-                ),
-              ),
+              child: Text('R\$ 2.450,80', style: _value),
             ),
           ],
         ),
-        const _Button('Ver extrato da conta', icon: AppIcon.file),
+        const _Button('Ver extrato da conta', icon: AppIcon.statement),
       ],
     ),
   );
 }
 
+/// GButton: primário (ação principal) ou secundário.
 class _Button extends StatelessWidget {
-  const _Button(this.label, {this.icon});
+  const _Button(this.label, {this.icon, this.primary = false});
 
   final String label;
-  final AppIcon? icon;
+  final GIcon? icon;
+  final bool primary;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: MergeSemantics(
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.all(11),
-        decoration: BoxDecoration(
-          color: _buttonFill,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: _buttonBorder),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
-          children: [
-            if (icon != null) LineIcon(icon!, color: _ink),
-            Flexible(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: _text(16, height: 1),
+  Widget build(BuildContext context) {
+    final foreground = primary ? _onAction : _textAction;
+    return Semantics(
+      button: true,
+      child: MergeSemantics(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          decoration: BoxDecoration(
+            color: primary ? _action : _highlight,
+            borderRadius: BorderRadius.circular(_radius),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 8,
+            children: [
+              if (icon != null) LineIcon(icon!, color: foreground),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: _buttonText.copyWith(color: foreground),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Titled extends StatelessWidget {
@@ -301,12 +301,12 @@ class _Shortcuts extends StatelessWidget {
       spacing: 12,
       children: [
         _row(
-          const _Shortcut('Área Pix', AppIcon.zap),
+          const _Shortcut('Área Pix', AppIcon.pix),
           const _Shortcut('Pagar contas', AppIcon.bill),
         ),
         _row(
           const _Shortcut('Recarga de celular', AppIcon.phone),
-          const _Shortcut('Empréstimos', AppIcon.money),
+          const _Shortcut('Empréstimos', AppIcon.loan),
         ),
       ],
     ),
@@ -318,7 +318,7 @@ class _Shortcut extends StatelessWidget {
 
   final bool singleLine;
   final String label;
-  final AppIcon icon;
+  final GIcon icon;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -326,13 +326,15 @@ class _Shortcut extends StatelessWidget {
     child: MergeSemantics(
       child: Container(
         constraints: const BoxConstraints(minHeight: 116),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        decoration: _cardDecoration(),
+        padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+        decoration: _cardDecoration().copyWith(
+          border: Border.all(color: _borderSelectable),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,
           children: [
-            LineIcon(icon, color: _ink),
+            LineIcon(icon, color: _action, size: 32),
             if (singleLine)
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -355,7 +357,7 @@ class _CreditBanner extends StatelessWidget {
     padding: const EdgeInsets.all(24),
     decoration: BoxDecoration(
       color: _brand,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(_radius),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -369,14 +371,14 @@ class _CreditBanner extends StatelessWidget {
               header: true,
               child: Text(
                 'Crédito do Trabalhador',
-                style: _strong.copyWith(color: _onBrand),
+                style: _strong.copyWith(color: _onAction),
               ),
             ),
             Text(
               'Valor pré-aprovado para você de até',
-              style: _body.copyWith(color: _onBrand),
+              style: _body.copyWith(color: _onAction),
             ),
-            Text('R\$ 8.500,00', style: _heading.copyWith(color: _onBrand)),
+            Text('R\$ 8.500,00', style: _section.copyWith(color: _onAction)),
           ],
         ),
         Column(
@@ -391,18 +393,18 @@ class _CreditBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 12,
                 children: [
-                  const LineIcon(AppIcon.check, color: _onBrand),
+                  const LineIcon(AppIcon.check, color: _success),
                   Expanded(
-                    child: Text(item, style: _body.copyWith(color: _onBrand)),
+                    child: Text(item, style: _body.copyWith(color: _onAction)),
                   ),
                 ],
               ),
           ],
         ),
-        const _Button('Simular empréstimo'),
+        const _Button('Simular empréstimo', primary: true),
         Text(
           'O valor depende de análise. O empréstimo tem cobrança de juros.',
-          style: _text(14, color: _onBrand),
+          style: _legal.copyWith(color: _onAction),
         ),
       ],
     ),
@@ -419,7 +421,7 @@ class _Benefits extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: _border,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(_radius),
         border: Border.all(color: _border),
       ),
       child: const Column(
@@ -428,7 +430,7 @@ class _Benefits extends StatelessWidget {
           _Benefit(
             'Desconto no gás de cozinha',
             'Para quem usa o cartão da bandeira Elo',
-            AppIcon.drop,
+            AppIcon.gas,
           ),
           _Benefit(
             'Seguro para o celular',
@@ -438,7 +440,7 @@ class _Benefits extends StatelessWidget {
           _Benefit(
             'Desconto em farmácias',
             'Pague menos em remédios nas lojas parceiras',
-            AppIcon.percent,
+            AppIcon.pharmacy,
           ),
         ],
       ),
@@ -451,7 +453,7 @@ class _Benefit extends StatelessWidget {
 
   final String title;
   final String description;
-  final AppIcon icon;
+  final GIcon icon;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -466,10 +468,10 @@ class _Benefit extends StatelessWidget {
             height: 48,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: _page,
+              color: _highlight,
               shape: BoxShape.circle,
             ),
-            child: LineIcon(icon, color: _ink),
+            child: LineIcon(icon, color: _action),
           ),
           Expanded(
             child: Column(
@@ -504,7 +506,7 @@ class _BottomNav extends StatelessWidget {
           children: [
             const _NavItem('Início', AppIcon.home, selected: true),
             const _NavItem('Cartões', AppIcon.card),
-            const _NavItem('Investimentos', AppIcon.trend),
+            const _NavItem('Investimentos', AppIcon.invest),
             Builder(
               builder: (context) => _NavItem(
                 'Menu',
@@ -524,7 +526,7 @@ class _NavItem extends StatelessWidget {
 
   final VoidCallback? onTap;
   final String label;
-  final AppIcon icon;
+  final GIcon icon;
   final bool selected;
 
   @override
@@ -546,18 +548,20 @@ class _NavItem extends StatelessWidget {
                   height: 32,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selected ? _brand : null,
+                    color: selected ? _highlight : null,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: LineIcon(icon, color: selected ? _onBrand : _ink),
+                  child: LineIcon(
+                    icon,
+                    color: selected ? _action : _textSupport,
+                  ),
                 ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     label,
-                    style: _text(
-                      14,
-                      weight: selected ? FontWeight.w600 : FontWeight.w400,
+                    style: _legal.copyWith(
+                      color: selected ? _textAction : _textSupport,
                     ),
                   ),
                 ),
