@@ -3,6 +3,8 @@ import 'package:flutter/semantics.dart';
 
 import 'icons.dart';
 
+part 'menu.dart';
+
 // Tokens do protótipo (Simple Design System).
 const _ink = Color(0xFF1E1E1E);
 const _muted = Color(0xFF757575);
@@ -20,23 +22,26 @@ TextStyle _text(
   double height = 1.4,
   double spacing = 0,
   Color color = _ink,
-}) =>
-    TextStyle(
-      fontFamily: 'Inter',
-      fontSize: size,
-      fontWeight: weight,
-      fontVariations: [FontVariation('wght', weight.value.toDouble())],
-      height: height,
-      letterSpacing: spacing,
-      color: color,
-      leadingDistribution: TextLeadingDistribution.even,
-    );
+}) => TextStyle(
+  fontFamily: 'Inter',
+  fontSize: size,
+  fontWeight: weight,
+  fontVariations: [FontVariation('wght', weight.value.toDouble())],
+  height: height,
+  letterSpacing: spacing,
+  color: color,
+  leadingDistribution: TextLeadingDistribution.even,
+);
 
 final _body = _text(16);
 final _strong = _text(16, weight: FontWeight.w600);
 final _section = _text(20, height: 1.2);
-final _heading =
-    _text(24, weight: FontWeight.w600, height: 1.2, spacing: -0.48);
+final _heading = _text(
+  24,
+  weight: FontWeight.w600,
+  height: 1.2,
+  spacing: -0.48,
+);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -50,11 +55,11 @@ class BankApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Home do banco – protótipo',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'Inter', scaffoldBackgroundColor: _page),
-        home: const HomeScreen(),
-      );
+    title: 'Home do banco – protótipo',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'Inter', scaffoldBackgroundColor: _page),
+    home: const HomeScreen(),
+  );
 }
 
 /// Tela estática: os botões são apenas visuais e não têm ação.
@@ -63,41 +68,44 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const ColoredBox(
-        color: Color(0xFFE6E6E6),
-        child: Center(
-          child: SizedBox(
-            width: 430,
-            child: Scaffold(
-              body: SafeArea(
-                bottom: false,
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _Header(),
-                      Padding(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 24,
-                          children: [
-                            _Balance(),
-                            _Shortcuts(),
-                            _CreditBanner(),
-                            _Benefits(),
-                          ],
-                        ),
-                      ),
-                    ],
+    color: Color(0xFFE6E6E6),
+    child: Center(
+      child: SizedBox(
+        width: 430,
+        child: Scaffold(
+          endDrawer: _MenuDrawer(),
+          // O menu abre só pelo botão "Menu".
+          endDrawerEnableOpenDragGesture: false,
+          drawerScrimColor: Color(0x8C000000),
+          body: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Header(),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 24,
+                      children: [
+                        _Balance(),
+                        _Shortcuts(),
+                        _CreditBanner(),
+                        _Benefits(),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
-              bottomNavigationBar: _BottomNav(),
             ),
           ),
+          bottomNavigationBar: _BottomNav(),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Header extends StatelessWidget {
@@ -105,37 +113,41 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: _surface,
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          spacing: 12,
-          children: [
-            ExcludeSemantics(
-              child: Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration:
-                    const BoxDecoration(color: _brand, shape: BoxShape.circle),
-                child: Text('M',
-                    textScaler: TextScaler.noScaling,
-                    style: _text(24, height: 1.2, color: _onBrand)),
-              ),
+    color: _surface,
+    padding: const EdgeInsets.all(16),
+    child: Row(
+      spacing: 12,
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: _brand,
+              shape: BoxShape.circle,
             ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Olá,', style: _text(16, color: _muted)),
-                  Text('Maria', style: _heading),
-                ],
-              ),
+            child: Text(
+              'M',
+              textScaler: TextScaler.noScaling,
+              style: _text(24, height: 1.2, color: _onBrand),
             ),
-            const _HeaderAction('Avisos', AppIcon.bell),
-            const _HeaderAction('Ajuda', AppIcon.chat),
-          ],
+          ),
         ),
-      );
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Olá,', style: _text(16, color: _muted)),
+              Text('Maria', style: _heading),
+            ],
+          ),
+        ),
+        const _HeaderAction('Avisos', AppIcon.bell),
+        const _HeaderAction('Ajuda', AppIcon.chat),
+      ],
+    ),
+  );
 }
 
 class _HeaderAction extends StatelessWidget {
@@ -146,68 +158,72 @@ class _HeaderAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: MergeSemantics(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 56),
-            child: Column(
-              spacing: 4,
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: _page,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: _border),
-                  ),
-                  child: LineIcon(icon, color: _ink),
-                ),
-                Text(label, style: _body),
-              ],
+    button: true,
+    child: MergeSemantics(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 56),
+        child: Column(
+          spacing: 4,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: _page,
+                shape: BoxShape.circle,
+                border: Border.all(color: _border),
+              ),
+              child: LineIcon(icon, color: _ink),
             ),
-          ),
+            Text(label, style: _body),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 BoxDecoration _cardDecoration() => BoxDecoration(
-      color: _surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: _border),
-    );
+  color: _surface,
+  borderRadius: BorderRadius.circular(16),
+  border: Border.all(color: _border),
+);
 
 class _Balance extends StatelessWidget {
   const _Balance();
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: _cardDecoration(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+    padding: const EdgeInsets.all(16),
+    decoration: _cardDecoration(),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                Text('Saldo disponível na conta', style: _body),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text('R\$ 2.450,80',
-                      style: _text(48,
-                          weight: FontWeight.w700,
-                          height: 1.2,
-                          spacing: -0.96)),
+            Text('Saldo disponível na conta', style: _body),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'R\$ 2.450,80',
+                style: _text(
+                  48,
+                  weight: FontWeight.w700,
+                  height: 1.2,
+                  spacing: -0.96,
                 ),
-              ],
+              ),
             ),
-            const _Button('Ver extrato da conta', icon: AppIcon.file),
           ],
         ),
-      );
+        const _Button('Ver extrato da conta', icon: AppIcon.file),
+      ],
+    ),
+  );
 }
 
 class _Button extends StatelessWidget {
@@ -218,31 +234,33 @@ class _Button extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: MergeSemantics(
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.all(11),
-            decoration: BoxDecoration(
-              color: _buttonFill,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: _buttonBorder),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
-              children: [
-                if (icon != null) LineIcon(icon!, color: _ink),
-                Flexible(
-                  child: Text(label,
-                      textAlign: TextAlign.center,
-                      style: _text(16, height: 1)),
-                ),
-              ],
-            ),
-          ),
+    button: true,
+    child: MergeSemantics(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.all(11),
+        decoration: BoxDecoration(
+          color: _buttonFill,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: _buttonBorder),
         ),
-      );
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 8,
+          children: [
+            if (icon != null) LineIcon(icon!, color: _ink),
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: _text(16, height: 1),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Titled extends StatelessWidget {
@@ -253,66 +271,80 @@ class _Titled extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Semantics(header: true, child: Text(title, style: _section)),
-          child,
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [
+      Semantics(header: true, child: Text(title, style: _section)),
+      child,
+    ],
+  );
 }
 
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts();
 
   static Widget _row(Widget left, Widget right) => IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [Expanded(child: left), Expanded(child: right)],
-        ),
-      );
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Expanded(child: left),
+        Expanded(child: right),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => _Titled(
-        'O que você quer fazer?',
-        Column(
-          spacing: 12,
-          children: [
-            _row(const _Shortcut('Área Pix', AppIcon.zap),
-                const _Shortcut('Pagar contas', AppIcon.bill)),
-            _row(const _Shortcut('Recarga de celular', AppIcon.phone),
-                const _Shortcut('Empréstimos', AppIcon.money)),
-          ],
+    'O que você quer fazer?',
+    Column(
+      spacing: 12,
+      children: [
+        _row(
+          const _Shortcut('Área Pix', AppIcon.zap),
+          const _Shortcut('Pagar contas', AppIcon.bill),
         ),
-      );
+        _row(
+          const _Shortcut('Recarga de celular', AppIcon.phone),
+          const _Shortcut('Empréstimos', AppIcon.money),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Shortcut extends StatelessWidget {
-  const _Shortcut(this.label, this.icon);
+  const _Shortcut(this.label, this.icon, {this.singleLine = false});
 
+  final bool singleLine;
   final String label;
   final AppIcon icon;
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: MergeSemantics(
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 116),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            decoration: _cardDecoration(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
-              children: [
-                LineIcon(icon, color: _ink),
-                Text(label, style: _strong),
-              ],
-            ),
-          ),
+    button: true,
+    child: MergeSemantics(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 116),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        decoration: _cardDecoration(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            LineIcon(icon, color: _ink),
+            if (singleLine)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, style: _strong),
+              )
+            else
+              Text(label, style: _strong),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _CreditBanner extends StatelessWidget {
@@ -320,58 +352,61 @@ class _CreditBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: _brand,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+    padding: const EdgeInsets.all(24),
+    decoration: BoxDecoration(
+      color: _brand,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text('Crédito do Trabalhador',
-                      style: _strong.copyWith(color: _onBrand)),
-                ),
-                Text('Valor pré-aprovado para você de até',
-                    style: _body.copyWith(color: _onBrand)),
-                Text('R\$ 8.500,00',
-                    style: _heading.copyWith(color: _onBrand)),
-              ],
+            Semantics(
+              header: true,
+              child: Text(
+                'Crédito do Trabalhador',
+                style: _strong.copyWith(color: _onBrand),
+              ),
             ),
-            Column(
-              spacing: 12,
-              children: [
-                for (final item in const [
-                  'A parcela é descontada direto do salário',
-                  'Você escolhe em quantas vezes pagar',
-                  'Simular é grátis e não fecha contrato',
-                ])
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 12,
-                    children: [
-                      const LineIcon(AppIcon.check, color: _onBrand),
-                      Expanded(
-                        child: Text(item,
-                            style: _body.copyWith(color: _onBrand)),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-            const _Button('Simular empréstimo'),
             Text(
-                'O valor depende de análise. O empréstimo tem cobrança de juros.',
-                style: _text(14, color: _onBrand)),
+              'Valor pré-aprovado para você de até',
+              style: _body.copyWith(color: _onBrand),
+            ),
+            Text('R\$ 8.500,00', style: _heading.copyWith(color: _onBrand)),
           ],
         ),
-      );
+        Column(
+          spacing: 12,
+          children: [
+            for (final item in const [
+              'A parcela é descontada direto do salário',
+              'Você escolhe em quantas vezes pagar',
+              'Simular é grátis e não fecha contrato',
+            ])
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  const LineIcon(AppIcon.check, color: _onBrand),
+                  Expanded(
+                    child: Text(item, style: _body.copyWith(color: _onBrand)),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        const _Button('Simular empréstimo'),
+        Text(
+          'O valor depende de análise. O empréstimo tem cobrança de juros.',
+          style: _text(14, color: _onBrand),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Benefits extends StatelessWidget {
@@ -379,31 +414,36 @@ class _Benefits extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Titled(
-        'Meus benefícios',
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: _border,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _border),
+    'Meus benefícios',
+    Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: _border,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _border),
+      ),
+      child: const Column(
+        spacing: 1,
+        children: [
+          _Benefit(
+            'Desconto no gás de cozinha',
+            'Para quem usa o cartão da bandeira Elo',
+            AppIcon.drop,
           ),
-          child: const Column(
-            spacing: 1,
-            children: [
-              _Benefit('Desconto no gás de cozinha',
-                  'Para quem usa o cartão da bandeira Elo', AppIcon.drop),
-              _Benefit(
-                  'Seguro para o celular',
-                  'Proteção em caso de roubo ou quebra, se você contratar',
-                  AppIcon.shield),
-              _Benefit(
-                  'Desconto em farmácias',
-                  'Pague menos em remédios nas lojas parceiras',
-                  AppIcon.percent),
-            ],
+          _Benefit(
+            'Seguro para o celular',
+            'Proteção em caso de roubo ou quebra, se você contratar',
+            AppIcon.shield,
           ),
-        ),
-      );
+          _Benefit(
+            'Desconto em farmácias',
+            'Pague menos em remédios nas lojas parceiras',
+            AppIcon.percent,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Benefit extends StatelessWidget {
@@ -415,34 +455,36 @@ class _Benefit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-        child: Container(
-          color: _surface,
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            spacing: 12,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration:
-                    const BoxDecoration(color: _page, shape: BoxShape.circle),
-                child: LineIcon(icon, color: _ink),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    Text(title, style: _strong),
-                    Text(description, style: _body),
-                  ],
-                ),
-              ),
-            ],
+    child: Container(
+      color: _surface,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        spacing: 12,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: _page,
+              shape: BoxShape.circle,
+            ),
+            child: LineIcon(icon, color: _ink),
           ),
-        ),
-      );
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text(title, style: _strong),
+                Text(description, style: _body),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _BottomNav extends StatelessWidget {
@@ -450,68 +492,80 @@ class _BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: const BoxDecoration(
-          color: _surface,
-          border: Border(top: BorderSide(color: _border)),
-        ),
-        child: const SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(8, 11, 8, 12),
-            child: Row(
-              children: [
-                _NavItem('Início', AppIcon.home, selected: true),
-                _NavItem('Cartões', AppIcon.card),
-                _NavItem('Investimentos', AppIcon.trend),
-                _NavItem('Menu', AppIcon.menu),
-              ],
+    decoration: const BoxDecoration(
+      color: _surface,
+      border: Border(top: BorderSide(color: _border)),
+    ),
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(8, 11, 8, 12),
+        child: Row(
+          children: [
+            const _NavItem('Início', AppIcon.home, selected: true),
+            const _NavItem('Cartões', AppIcon.card),
+            const _NavItem('Investimentos', AppIcon.trend),
+            Builder(
+              builder: (context) => _NavItem(
+                'Menu',
+                AppIcon.menu,
+                onTap: Scaffold.of(context).openEndDrawer,
+              ),
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem(this.label, this.icon, {this.selected = false});
+  const _NavItem(this.label, this.icon, {this.selected = false, this.onTap});
 
+  final VoidCallback? onTap;
   final String label;
   final AppIcon icon;
   final bool selected;
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Semantics(
-          button: true,
-          selected: selected,
-          child: MergeSemantics(
-            child: SizedBox(
-              height: 64,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 4,
-                children: [
-                  Container(
-                    width: 64,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selected ? _brand : null,
-                      borderRadius: BorderRadius.circular(16),
+    child: Semantics(
+      button: true,
+      selected: selected,
+      child: MergeSemantics(
+        child: _Tappable(
+          onTap: onTap,
+          child: SizedBox(
+            height: 64,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 4,
+              children: [
+                Container(
+                  width: 64,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: selected ? _brand : null,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: LineIcon(icon, color: selected ? _onBrand : _ink),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: _text(
+                      14,
+                      weight: selected ? FontWeight.w600 : FontWeight.w400,
                     ),
-                    child:
-                        LineIcon(icon, color: selected ? _onBrand : _ink),
                   ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(label,
-                        style: _text(14,
-                            weight:
-                                selected ? FontWeight.w600 : FontWeight.w400)),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

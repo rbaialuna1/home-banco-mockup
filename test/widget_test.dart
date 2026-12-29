@@ -15,4 +15,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final width in [320.0, 390.0]) {
+    testWidgets('menu abre e fecha em ${width.toInt()} px', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 844);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const BankApp());
+      expect(find.text('Fechar'), findsNothing);
+
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Produtos'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Fechar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Fechar'), findsNothing);
+    });
+  }
 }
