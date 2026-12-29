@@ -207,8 +207,71 @@ class _Products extends StatelessWidget {
           _tile('Empréstimos', AppIcon.money),
           _tile('Investimentos', AppIcon.trendLarge),
         ),
-        _tile('Seguros', AppIcon.shieldLarge),
+        _Shortcuts._row(
+          _tile('Seguros', AppIcon.shieldLarge),
+          const _HighlightShortcut('Novidades', AppIcon.gift, tag: 'NOVO'),
+        ),
       ],
+    ),
+  );
+}
+
+/// Atalho em destaque: fundo escuro e tag. Componente "Atalho destaque".
+class _HighlightShortcut extends StatelessWidget {
+  const _HighlightShortcut(this.label, this.icon, {required this.tag});
+
+  final String label;
+  final AppIcon icon;
+  final String tag;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: MergeSemantics(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 116),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        decoration: BoxDecoration(
+          color: _brand,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _brand),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                LineIcon(icon, color: _onBrand),
+                Expanded(
+                  child: Align(
+                    heightFactor: 1,
+                    alignment: Alignment.topRight,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: _page,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(tag, style: _text(16, height: 1)),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(label, style: _strong.copyWith(color: _onBrand)),
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

@@ -27,6 +27,8 @@ void main() {
       await tester.tap(find.text('Menu'));
       await tester.pumpAndSettle();
       expect(find.text('Produtos'), findsOneWidget);
+      expect(find.text('Novidades'), findsOneWidget);
+      expect(find.text('NOVO'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.text('Fechar'));
